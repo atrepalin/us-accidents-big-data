@@ -1,0 +1,644 @@
+{
+  "columns": [
+    {
+      "name": "source",
+      "type": "categorical",
+      "imputer": {
+        "fill_value": "Bing",
+        "type": "most_frequent"
+      },
+      "encoding": {
+        "categories": [
+          "MapQuest",
+          "Bing"
+        ],
+        "frequencies": [
+          0.0,
+          0.965970401829936
+        ],
+        "type": "onehot"
+      }
+    },
+    {
+      "name": "severity",
+      "type": "categorical",
+      "imputer": {
+        "fill_value": "Moderate",
+        "type": "most_frequent"
+      },
+      "encoding": {
+        "categories": [
+          "Low",
+          "Moderate",
+          "High",
+          "Very High"
+        ],
+        "frequencies": [
+          0.03825103026093798,
+          0.6079312934013106,
+          0.35066158988495294,
+          0.00315608645279853
+        ],
+        "type": "ordinal"
+      }
+    },
+    {
+      "name": "start_time",
+      "type": "datetime",
+      "encoding": {
+        "components": [
+          "month",
+          "day_of_week",
+          "hour",
+          "is_weekend",
+          "quarter"
+        ],
+        "cyclic": [
+          "month",
+          "day_of_week",
+          "hour",
+          "quarter"
+        ]
+      }
+    },
+    {
+      "name": "end_time",
+      "type": "datetime",
+      "encoding": {
+        "components": [
+          "month",
+          "day_of_week",
+          "hour",
+          "is_weekend",
+          "quarter"
+        ],
+        "cyclic": [
+          "month",
+          "day_of_week",
+          "hour",
+          "quarter"
+        ]
+      }
+    },
+    {
+      "name": "start_lat",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 35.281982421875,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 36.05329777554295,
+        "scale": 4.91645800073932,
+        "type": "standard"
+      }
+    },
+    {
+      "name": "start_lng",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": -87.97223663330078,
+        "type": "median"
+      },
+      "scaler": {
+        "center": -94.83464259691725,
+        "scale": 17.366116790780232,
+        "type": "standard"
+      }
+    },
+    {
+      "name": "end_lat",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": null,
+        "type": "median"
+      },
+      "scaler": {
+        "center": null,
+        "scale": 1.0,
+        "type": "standard"
+      }
+    },
+    {
+      "name": "end_lng",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": null,
+        "type": "median"
+      },
+      "scaler": {
+        "center": null,
+        "scale": 1.0,
+        "type": "standard"
+      }
+    },
+    {
+      "name": "distance",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 0.0,
+        "scale": 0.009999999776482582,
+        "type": "robust"
+      }
+    },
+    {
+      "name": "temperature",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 66.94918823242188,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 64.66553279062168,
+        "scale": 17.422213249135368,
+        "type": "standard"
+      }
+    },
+    {
+      "name": "wind_chill",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 64.01806640625,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 64.01806640625,
+        "scale": 32.89979553222656,
+        "type": "robust"
+      }
+    },
+    {
+      "name": "humidity",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 68.20003509521484,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 1.0,
+        "scale": 99.0,
+        "type": "minmax"
+      }
+    },
+    {
+      "name": "pressure",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 29.90999984741211,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 29.691803483058873,
+        "scale": 0.7915202582761511,
+        "type": "standard"
+      }
+    },
+    {
+      "name": "visibility",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 10.0,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 10.0,
+        "scale": 1.0,
+        "type": "robust"
+      }
+    },
+    {
+      "name": "wind_speed",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 7.0,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 7.0,
+        "scale": 5.799999713897705,
+        "type": "robust"
+      }
+    },
+    {
+      "name": "precipitation",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "median"
+      },
+      "scaler": {
+        "center": 0.0,
+        "scale": 1.0,
+        "type": "robust"
+      }
+    },
+    {
+      "name": "weather_condition",
+      "type": "categorical",
+      "imputer": {
+        "fill_value": "Fair",
+        "type": "most_frequent"
+      },
+      "encoding": {
+        "categories": [
+          "Light Rain",
+          "Overcast",
+          "Mostly Cloudy",
+          "Rain",
+          "Light Snow",
+          "Haze",
+          "Scattered Clouds",
+          "Partly Cloudy",
+          "Clear",
+          "Snow",
+          "Light Freezing Drizzle",
+          "Light Drizzle",
+          "Fog",
+          "Shallow Fog",
+          "Heavy Rain",
+          "Light Freezing Rain",
+          "Cloudy",
+          "Drizzle",
+          "nan",
+          "Light Rain Showers",
+          "Mist",
+          "Smoke",
+          "Patches of Fog",
+          "Light Freezing Fog",
+          "Light Haze",
+          "Light Thunderstorms and Rain",
+          "Thunderstorms and Rain",
+          "Fair",
+          "Volcanic Ash",
+          "Blowing Sand",
+          "Blowing Dust / Windy",
+          "Widespread Dust",
+          "Fair / Windy",
+          "Rain Showers",
+          "Mostly Cloudy / Windy",
+          "Light Rain / Windy",
+          "Hail",
+          "Heavy Drizzle",
+          "Showers in the Vicinity",
+          "Thunderstorm",
+          "Light Rain Shower",
+          "Light Rain with Thunder",
+          "Partly Cloudy / Windy",
+          "Thunder in the Vicinity",
+          "T-Storm",
+          "Heavy Thunderstorms and Rain",
+          "Thunder",
+          "Heavy T-Storm",
+          "Funnel Cloud",
+          "Heavy T-Storm / Windy",
+          "Blowing Snow",
+          "Light Thunderstorms and Snow",
+          "Heavy Snow",
+          "Low Drifting Snow",
+          "Light Ice Pellets",
+          "Ice Pellets",
+          "Squalls",
+          "N/A Precipitation",
+          "Cloudy / Windy",
+          "Light Fog",
+          "Sand",
+          "Snow Grains",
+          "Snow Showers",
+          "Heavy Thunderstorms and Snow",
+          "Rain / Windy",
+          "Heavy Rain / Windy",
+          "Heavy Ice Pellets",
+          "Light Snow / Windy",
+          "Heavy Freezing Rain",
+          "Small Hail",
+          "Heavy Rain Showers",
+          "Thunder / Windy",
+          "Drizzle and Fog",
+          "T-Storm / Windy",
+          "Blowing Dust",
+          "Smoke / Windy",
+          "Haze / Windy",
+          "Tornado",
+          "Light Drizzle / Windy",
+          "Widespread Dust / Windy",
+          "Wintry Mix",
+          "Wintry Mix / Windy",
+          "Light Snow with Thunder",
+          "Fog / Windy",
+          "Snow and Thunder",
+          "Light Snow Shower",
+          "Sleet",
+          "Light Snow and Sleet",
+          "Snow / Windy",
+          "Rain Shower",
+          "Snow and Sleet",
+          "Light Sleet",
+          "Heavy Snow / Windy",
+          "Freezing Drizzle",
+          "Light Freezing Rain / Windy",
+          "Thunder / Wintry Mix",
+          "Blowing Snow / Windy",
+          "Freezing Rain",
+          "Light Snow and Sleet / Windy",
+          "Snow and Sleet / Windy",
+          "Sleet / Windy",
+          "Heavy Freezing Rain / Windy",
+          "Squalls / Windy",
+          "Light Rain Shower / Windy",
+          "Snow and Thunder / Windy",
+          "Light Sleet / Windy",
+          "Sand / Dust Whirlwinds",
+          "Mist / Windy",
+          "Drizzle / Windy",
+          "Duststorm",
+          "Sand / Dust Whirls Nearby",
+          "Thunder and Hail",
+          "Heavy Sleet",
+          "Freezing Rain / Windy",
+          "Light Snow Shower / Windy",
+          "Partial Fog",
+          "Patches of Fog / Windy",
+          "Rain and Sleet",
+          "Light Snow Grains",
+          "Partial Fog / Windy",
+          "Sand / Dust Whirlwinds / Windy",
+          "Heavy Snow with Thunder",
+          "Light Snow Showers",
+          "Heavy Blowing Snow",
+          "Light Hail",
+          "Heavy Smoke",
+          "Heavy Thunderstorms with Small Hail",
+          "Light Thunderstorm",
+          "Heavy Freezing Drizzle",
+          "Light Blowing Snow",
+          "Thunderstorms and Snow",
+          "Dust Whirls",
+          "Rain Shower / Windy",
+          "Sleet and Thunder",
+          "Heavy Sleet and Thunder",
+          "Drifting Snow / Windy",
+          "Shallow Fog / Windy",
+          "Thunder and Hail / Windy",
+          "Heavy Sleet / Windy",
+          "Sand / Windy",
+          "Heavy Rain Shower / Windy",
+          "Blowing Snow Nearby",
+          "Heavy Rain Shower",
+          "Drifting Snow"
+        ],
+        "frequencies": [
+          0.04255133890386178,
+          0.08152147747050068,
+          0.13685286654804452,
+          0.009461088762754697,
+          0.008630324039217012,
+          0.010059321313366298,
+          0.04847425090323896,
+          0.09507902508581667,
+          0.2123110932187677,
+          0.0008819832638297741,
+          7.068158560308295e-05,
+          0.0022792250429979647,
+          0.010995596229905686,
+          0.0005767207636889232,
+          0.0036037364949513886,
+          0.0002888725672473825,
+          0.0705187106449541,
+          0.00045174752537622577,
+          0.0,
+          5.941350673882335e-05,
+          0.0005142341445325745,
+          0.0012968534401956958,
+          0.0005203803693676252,
+          5.3267281903772654e-05,
+          1.0243708058417817e-06,
+          0.001108369211920808,
+          0.00047223494149306144,
+          0.24056324004388405,
+          7.170595640892473e-06,
+          1.0243708058417817e-06,
+          1.2292449670101382e-05,
+          2.25361577285192e-05,
+          0.0025179034407591,
+          3.9950461427829494e-05,
+          0.0012548542371561828,
+          0.0005552089767662458,
+          1.0243708058417817e-06,
+          3.790171981614593e-05,
+          0.00013829005878864055,
+          0.0009301286917043379,
+          2.0487416116835635e-05,
+          0.001559092366491192,
+          0.0007150108224775637,
+          0.0018418187089035238,
+          0.0018940616200014545,
+          0.00045379626698790934,
+          0.0014904595224997925,
+          0.0010622725256579277,
+          4.097483223367127e-06,
+          0.00011472953025427956,
+          1.6389932893468508e-05,
+          3.0731124175253454e-06,
+          0.0002888725672473825,
+          1.0243708058417817e-06,
+          4.609668626288018e-05,
+          1.6389932893468508e-05,
+          6.146224835050691e-06,
+          0.00014443628362369125,
+          0.0013152921147008478,
+          3.0731124175253454e-06,
+          0.0,
+          1.0243708058417817e-06,
+          1.0243708058417817e-06,
+          1.0243708058417817e-06,
+          0.00022945906050855913,
+          0.00011677827186596313,
+          2.0487416116835635e-06,
+          0.0002653120387130215,
+          6.146224835050691e-06,
+          3.0731124175253454e-06,
+          1.0243708058417817e-06,
+          4.814542787456374e-05,
+          2.25361577285192e-05,
+          6.76084731855576e-05,
+          9.219337252576036e-06,
+          8.194966446734254e-06,
+          5.3267281903772654e-05,
+          1.0243708058417817e-06,
+          1.2292449670101382e-05,
+          4.097483223367127e-06,
+          0.0006975965187782534,
+          1.9463045310993855e-05,
+          1.0243708058417817e-06,
+          3.482860739862058e-05,
+          0.0,
+          2.0487416116835635e-06,
+          1.4341191281784945e-05,
+          1.6389932893468508e-05,
+          4.609668626288018e-05,
+          3.0731124175253454e-06,
+          3.687734901030414e-05,
+          1.5365562087626727e-05,
+          1.6389932893468508e-05,
+          1.0243708058417817e-06,
+          4.097483223367127e-06,
+          3.0731124175253454e-06,
+          1.0243708058417818e-05,
+          1.6389932893468508e-05,
+          4.097483223367127e-06,
+          2.0487416116835635e-06,
+          2.0487416116835635e-06,
+          1.0243708058417817e-06,
+          2.0487416116835635e-06,
+          1.0243708058417817e-06,
+          1.0243708058417817e-06,
+          1.0243708058417817e-06,
+          1.0243708058417817e-06,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "type": "frequency"
+      }
+    },
+    {
+      "name": "sunrise_sunset",
+      "type": "categorical",
+      "imputer": {
+        "fill_value": "Day",
+        "type": "most_frequent"
+      },
+      "encoding": {
+        "categories": [
+          "Day",
+          "Night"
+        ],
+        "frequencies": [
+          0.7285478826767628,
+          0.27145211732323715
+        ],
+        "type": "onehot"
+      }
+    },
+    {
+      "name": "amenity",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "most_frequent"
+      },
+      "scaler": null
+    },
+    {
+      "name": "crossing",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "most_frequent"
+      },
+      "scaler": null
+    },
+    {
+      "name": "give_way",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "most_frequent"
+      },
+      "scaler": null
+    },
+    {
+      "name": "junction",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "most_frequent"
+      },
+      "scaler": null
+    },
+    {
+      "name": "railway",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "most_frequent"
+      },
+      "scaler": null
+    },
+    {
+      "name": "stop",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "most_frequent"
+      },
+      "scaler": null
+    },
+    {
+      "name": "traffic_signal",
+      "type": "numerical",
+      "transform": null,
+      "imputer": {
+        "fill_value": 0.0,
+        "type": "most_frequent"
+      },
+      "scaler": null
+    }
+  ]
+}

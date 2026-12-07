@@ -1,0 +1,39 @@
+
+services:
+  server:
+    image: ghcr.io/atrepalin/anomaly-detector:latest
+    command: ["./server.sh"]
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CLICKHOUSE_URL: clickhousedb+async://admin:admin@clickhouse-single-node:8123/
+      POSTGRES_URL: postgresql+asyncpg://airflow:airflow@postgres:5432/postgres
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "./server_health.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    volumes:
+      - ./fs/volumes/models:/app/models:Z
+
+  worker:
+    image: ghcr.io/atrepalin/anomaly-detector:latest
+    command: ["./worker.sh"]
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CLICKHOUSE_URL: clickhousedb+async://admin:admin@clickhouse-single-node:8123/
+      POSTGRES_URL: postgresql+asyncpg://airflow:airflow@postgres:5432/postgres
+    healthcheck:
+      test: ["CMD", "./worker_health.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    volumes:
+      - ./fs/volumes/models:/app/models:Z

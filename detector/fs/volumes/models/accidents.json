@@ -1,0 +1,393 @@
+{
+  "name": "accidents",
+  "version": 1,
+  "fitted": true,
+  "config": {
+    "columns": [
+      {
+        "name": "source",
+        "type": "categorical",
+        "imputer": {
+          "type": "most_frequent"
+        },
+        "encoding": {
+          "type": "onehot",
+          "categories": ["MapQuest", "Bing", "Anonymized"]
+        }
+      },
+      {
+        "name": "severity",
+        "type": "categorical",
+        "imputer": {
+          "type": "most_frequent"
+        },
+        "encoding": {
+          "type": "ordinal",
+          "categories": ["Low", "Moderate", "High", "Very High"]
+        }
+      },
+      {
+        "name": "start_time",
+        "type": "datetime",
+        "encoding": {
+          "components": [
+            "month",
+            "day_of_week",
+            "hour",
+            "is_weekend",
+            "quarter"
+          ],
+          "cyclic": ["month", "day_of_week", "hour", "quarter"]
+        }
+      },
+      {
+        "name": "end_time",
+        "type": "datetime",
+        "encoding": {
+          "components": [
+            "month",
+            "day_of_week",
+            "hour",
+            "is_weekend",
+            "quarter"
+          ],
+          "cyclic": ["month", "day_of_week", "hour", "quarter"]
+        }
+      },
+      {
+        "name": "start_lat",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "standard" }
+      },
+      {
+        "name": "start_lng",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "standard" }
+      },
+      {
+        "name": "end_lat",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "standard" }
+      },
+      {
+        "name": "end_lng",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "standard" }
+      },
+      {
+        "name": "distance",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "robust" }
+      },
+      {
+        "name": "temperature",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "standard" }
+      },
+      {
+        "name": "wind_chill",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "robust" }
+      },
+      {
+        "name": "humidity",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "minmax" }
+      },
+      {
+        "name": "pressure",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "standard" }
+      },
+      {
+        "name": "visibility",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "robust" }
+      },
+      {
+        "name": "wind_speed",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "robust" }
+      },
+      {
+        "name": "precipitation",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "median" },
+        "scaler": { "type": "robust" }
+      },
+      {
+        "name": "weather_condition",
+        "type": "categorical",
+        "imputer": {
+          "type": "most_frequent"
+        },
+        "encoding": {
+          "type": "frequency",
+          "categories": [
+            "Light Rain",
+            "Overcast",
+            "Mostly Cloudy",
+            "Rain",
+            "Light Snow",
+            "Haze",
+            "Scattered Clouds",
+            "Partly Cloudy",
+            "Clear",
+            "Snow",
+            "Light Freezing Drizzle",
+            "Light Drizzle",
+            "Fog",
+            "Shallow Fog",
+            "Heavy Rain",
+            "Light Freezing Rain",
+            "Cloudy",
+            "Drizzle",
+            "nan",
+            "Light Rain Showers",
+            "Mist",
+            "Smoke",
+            "Patches of Fog",
+            "Light Freezing Fog",
+            "Light Haze",
+            "Light Thunderstorms and Rain",
+            "Thunderstorms and Rain",
+            "Fair",
+            "Volcanic Ash",
+            "Blowing Sand",
+            "Blowing Dust / Windy",
+            "Widespread Dust",
+            "Fair / Windy",
+            "Rain Showers",
+            "Mostly Cloudy / Windy",
+            "Light Rain / Windy",
+            "Hail",
+            "Heavy Drizzle",
+            "Showers in the Vicinity",
+            "Thunderstorm",
+            "Light Rain Shower",
+            "Light Rain with Thunder",
+            "Partly Cloudy / Windy",
+            "Thunder in the Vicinity",
+            "T-Storm",
+            "Heavy Thunderstorms and Rain",
+            "Thunder",
+            "Heavy T-Storm",
+            "Funnel Cloud",
+            "Heavy T-Storm / Windy",
+            "Blowing Snow",
+            "Light Thunderstorms and Snow",
+            "Heavy Snow",
+            "Low Drifting Snow",
+            "Light Ice Pellets",
+            "Ice Pellets",
+            "Squalls",
+            "N/A Precipitation",
+            "Cloudy / Windy",
+            "Light Fog",
+            "Sand",
+            "Snow Grains",
+            "Snow Showers",
+            "Heavy Thunderstorms and Snow",
+            "Rain / Windy",
+            "Heavy Rain / Windy",
+            "Heavy Ice Pellets",
+            "Light Snow / Windy",
+            "Heavy Freezing Rain",
+            "Small Hail",
+            "Heavy Rain Showers",
+            "Thunder / Windy",
+            "Drizzle and Fog",
+            "T-Storm / Windy",
+            "Blowing Dust",
+            "Smoke / Windy",
+            "Haze / Windy",
+            "Tornado",
+            "Light Drizzle / Windy",
+            "Widespread Dust / Windy",
+            "Wintry Mix",
+            "Wintry Mix / Windy",
+            "Light Snow with Thunder",
+            "Fog / Windy",
+            "Snow and Thunder",
+            "Light Snow Shower",
+            "Sleet",
+            "Light Snow and Sleet",
+            "Snow / Windy",
+            "Rain Shower",
+            "Snow and Sleet",
+            "Light Sleet",
+            "Heavy Snow / Windy",
+            "Freezing Drizzle",
+            "Light Freezing Rain / Windy",
+            "Thunder / Wintry Mix",
+            "Blowing Snow / Windy",
+            "Freezing Rain",
+            "Light Snow and Sleet / Windy",
+            "Snow and Sleet / Windy",
+            "Sleet / Windy",
+            "Heavy Freezing Rain / Windy",
+            "Squalls / Windy",
+            "Light Rain Shower / Windy",
+            "Snow and Thunder / Windy",
+            "Light Sleet / Windy",
+            "Sand / Dust Whirlwinds",
+            "Mist / Windy",
+            "Drizzle / Windy",
+            "Duststorm",
+            "Sand / Dust Whirls Nearby",
+            "Thunder and Hail",
+            "Heavy Sleet",
+            "Freezing Rain / Windy",
+            "Light Snow Shower / Windy",
+            "Partial Fog",
+            "Patches of Fog / Windy",
+            "Rain and Sleet",
+            "Light Snow Grains",
+            "Partial Fog / Windy",
+            "Sand / Dust Whirlwinds / Windy",
+            "Heavy Snow with Thunder",
+            "Light Snow Showers",
+            "Heavy Blowing Snow",
+            "Light Hail",
+            "Heavy Smoke",
+            "Heavy Thunderstorms with Small Hail",
+            "Light Thunderstorm",
+            "Heavy Freezing Drizzle",
+            "Light Blowing Snow",
+            "Thunderstorms and Snow",
+            "Dust Whirls",
+            "Rain Shower / Windy",
+            "Sleet and Thunder",
+            "Heavy Sleet and Thunder",
+            "Drifting Snow / Windy",
+            "Shallow Fog / Windy",
+            "Thunder and Hail / Windy",
+            "Heavy Sleet / Windy",
+            "Sand / Windy",
+            "Heavy Rain Shower / Windy",
+            "Blowing Snow Nearby",
+            "Heavy Rain Shower",
+            "Drifting Snow"
+          ]
+        }
+      },
+      {
+        "name": "sunrise_sunset",
+        "type": "categorical",
+        "imputer": {
+          "type": "most_frequent"
+        },
+        "encoding": {
+          "type": "onehot",
+          "categories": ["Day", "Night"]
+        }
+      },
+      {
+        "name": "amenity",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "most_frequent" },
+        "scaler": null
+      },
+      {
+        "name": "crossing",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "most_frequent" },
+        "scaler": null
+      },
+      {
+        "name": "give_way",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "most_frequent" },
+        "scaler": null
+      },
+      {
+        "name": "junction",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "most_frequent" },
+        "scaler": null
+      },
+      {
+        "name": "railway",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "most_frequent" },
+        "scaler": null
+      },
+      {
+        "name": "stop",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "most_frequent" },
+        "scaler": null
+      },
+      {
+        "name": "traffic_signal",
+        "type": "numerical",
+        "transform": null,
+        "imputer": { "type": "most_frequent" },
+        "scaler": null
+      }
+    ]
+  },
+  "source": {
+    "database": "storage",
+    "table": "accidents_clean",
+    "fit_order_by": ["start_time", "id"]
+  },
+  "destination": {
+    "database": "storage",
+    "table": "accidents_anomalies",
+    "primary_key": ["id", "raw_record_inserted_at"]
+  },
+  "model": {
+    "n_estimators": 500,
+    "contamination": "auto",
+    "random_state": 42,
+    "n_jobs": -1,
+    "max_samples": "auto"
+  },
+  "artifacts": {
+    "preprocessor": {
+      "url": "./models/accidents_iforest/preprocessor.json",
+      "kwargs": {},
+      "serialization_kwargs": {
+        "ensure_ascii": false,
+        "indent": 2
+      }
+    },
+    "model": {
+      "url": "./models/accidents_iforest/model.joblib",
+      "kwargs": {},
+      "serialization_kwargs": {
+        "compress": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+include:
+  - path: ./clickhouse/docker-compose-clickhouse.yaml
+    project_directory: ./clickhouse
+  
+  - path: ./kafka/docker-compose-kafka.yaml
+    project_directory: ./kafka
+    
+  - path: ./airflow/docker-compose-airflow.yaml
+    project_directory: ./airflow
+
+  - path: ./detector/docker-compose-detector.yml
+    project_directory: ./detector
