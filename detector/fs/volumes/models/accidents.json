@@ -364,7 +364,7 @@
   "destination": {
     "database": "storage",
     "table": "accidents_anomalies",
-    "primary_key": ["id", "raw_record_inserted_at"]
+    "primary_key": ["id", "raw_record_inserted_at", "start_time"]
   },
   "model": {
     "n_estimators": 500,

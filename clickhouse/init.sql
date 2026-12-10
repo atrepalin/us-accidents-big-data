@@ -1090,11 +1090,7 @@ CREATE TABLE IF NOT EXISTS storage.accidents_clean
             state,
             severity,
             count()
-        GROUP BY
-            weather_condition,
-            toStartOfHour(start_time),
-            state,
-            severity
+        GROUP BY (weather_condition, toStartOfHour(start_time), state, severity)
     )
 )
 ENGINE = MergeTree
@@ -1105,6 +1101,7 @@ ORDER BY (state, start_time, id);
 CREATE TABLE IF NOT EXISTS storage.accidents_anomalies
 (
     id UInt64,
+    start_time DateTime64(3, 'Europe/Moscow'),
     anomaly_score Float32,
     raw_record_inserted_at DateTime64(3, 'Europe/Moscow'),
     record_inserted_at DateTime64(3, 'Europe/Moscow') DEFAULT now64(3),
@@ -1114,3 +1111,269 @@ CREATE TABLE IF NOT EXISTS storage.accidents_anomalies
 ENGINE = MergeTree
 PARTITION BY toYYYYMM(record_inserted_at)
 ORDER BY record_inserted_at;
+
+
+CREATE TABLE IF NOT EXISTS data_marts.accidents_hourly_mart
+(
+    event_hour DateTime64(3, 'Europe/Moscow'),
+    state LowCardinality(String),
+    severity Enum8(
+        'Low' = 1,
+        'Moderate' = 2,
+        'High' = 3,
+        'Very High' = 4
+    ),
+
+    accidents_count AggregateFunction(count),
+
+    distance_sum AggregateFunction(sum, Float64),
+    distance_avg AggregateFunction(avg, Float64),
+    distance_min AggregateFunction(min, Float64),
+    distance_max AggregateFunction(max, Float64),
+    distance_p95 AggregateFunction(quantileTDigest(0.95), Float64)
+)
+ENGINE = AggregatingMergeTree
+PARTITION BY toYYYYMM(event_hour)
+ORDER BY (event_hour, state, severity);
+
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS data_marts.mv_accidents_hourly_mart TO data_marts.accidents_hourly_mart
+(
+    event_hour DateTime64(3, 'Europe/Moscow'),
+    state LowCardinality(String),
+    severity Enum8(
+        'Low' = 1,
+        'Moderate' = 2,
+        'High' = 3,
+        'Very High' = 4
+    ),
+
+    accidents_count AggregateFunction(count),
+
+    distance_sum AggregateFunction(sum, Float64),
+    distance_avg AggregateFunction(avg, Float64),
+    distance_min AggregateFunction(min, Float64),
+    distance_max AggregateFunction(max, Float64),
+    distance_p95 AggregateFunction(quantileTDigest(0.95), Float64)
+)
+AS
+SELECT
+    toDateTime64(toStartOfHour(start_time), 3, 'Europe/Moscow') AS event_hour,
+
+    state,
+    severity,
+
+    countState() AS accidents_count,
+
+    sumState(toFloat64(distance)) AS distance_sum,
+    avgState(toFloat64(distance)) AS distance_avg,
+    minState(toFloat64(distance)) AS distance_min,
+    maxState(toFloat64(distance)) AS distance_max,
+
+    quantileTDigestState(0.95)(toFloat64(distance)) AS distance_p95
+FROM storage.accidents_clean
+GROUP BY (event_hour, state, severity);
+
+
+CREATE VIEW IF NOT EXISTS data_marts.accidents_hourly_view
+(
+    event_hour DateTime64(3, 'Europe/Moscow'),
+    state LowCardinality(String),
+    severity Enum8(
+        'Low' = 1,
+        'Moderate' = 2,
+        'High' = 3,
+        'Very High' = 4
+    ),
+
+    accidents_count Int64,
+
+    total_distance Float64,
+    avg_distance Float64,
+    min_distance Float64,
+    max_distance Float64,
+    p95_distance Float64
+)
+AS
+SELECT
+    event_hour,
+    state,
+    severity,
+
+    countMerge(accidents_count) AS accidents_count,
+
+    sumMerge(distance_sum) AS total_distance,
+    avgMerge(distance_avg) AS avg_distance,
+    minMerge(distance_min) AS min_distance,
+    maxMerge(distance_max) AS max_distance,
+
+    quantileTDigestMerge(0.95)(distance_p95) AS p95_distance
+FROM data_marts.accidents_hourly_mart
+GROUP BY (event_hour, state, severity);
+
+
+CREATE TABLE IF NOT EXISTS data_marts.accidents_daily_mart
+(
+    event_date Date,
+    state LowCardinality(String),
+    weather_condition LowCardinality(String),
+
+    accidents_count AggregateFunction(count),
+
+    distance_sum AggregateFunction(sum, Float64),
+    distance_avg AggregateFunction(avg, Float64),
+    distance_p95 AggregateFunction(quantileTDigest(0.95), Float64),
+
+    temperature_avg AggregateFunction(avg, Float64)
+)
+ENGINE = AggregatingMergeTree
+PARTITION BY toYYYYMM(event_date)
+ORDER BY (event_date, state, weather_condition);
+
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS data_marts.mv_accidents_daily_mart TO data_marts.accidents_daily_mart
+(
+    event_date Date,
+    state LowCardinality(String),
+    weather_condition LowCardinality(String),
+
+    accidents_count AggregateFunction(count),
+
+    distance_sum AggregateFunction(sum, Float64),
+    distance_avg AggregateFunction(avg, Float64),
+    distance_p95 AggregateFunction(quantileTDigest(0.95), Float64),
+
+    temperature_avg AggregateFunction(avg, Float64)
+)
+AS
+SELECT
+    toDate(start_time) AS event_date,
+    state,
+    weather_condition,
+
+    countState() AS accidents_count,
+
+    sumState(toFloat64(distance)) AS distance_sum,
+    avgState(toFloat64(distance)) AS distance_avg,
+
+    quantileTDigestState(0.95)(toFloat64(distance)) AS distance_p95,
+
+    avgState(temperature) AS temperature_avg
+FROM storage.accidents_clean
+GROUP BY (event_date, state, weather_condition);
+
+
+CREATE VIEW IF NOT EXISTS data_marts.accidents_daily_view
+(
+    event_date Date,
+    state LowCardinality(String),
+    weather_condition LowCardinality(String),
+
+    accidents_count Int64,
+
+    total_distance Float64,
+    avg_distance Float64,
+    p95_distance Float64,
+
+    avg_temperature Float64
+)
+AS
+SELECT
+    event_date,
+    state,
+    weather_condition,
+
+    countMerge(accidents_count) AS accidents_count,
+
+    sumMerge(distance_sum) AS total_distance,
+    avgMerge(distance_avg) AS avg_distance,
+
+    quantileTDigestMerge(0.95)(distance_p95) AS p95_distance,
+
+    avgMerge(temperature_avg) AS avg_temperature
+FROM data_marts.accidents_daily_mart
+GROUP BY (event_date, state, weather_condition);
+
+
+CREATE TABLE IF NOT EXISTS data_marts.accidents_anomalies_mart
+(
+    event_date Date,
+
+    anomalies_count AggregateFunction(count),
+
+    score_avg AggregateFunction(avg, Float32),
+    score_min AggregateFunction(min, Float32),
+    score_max AggregateFunction(max, Float32),
+    score_p95 AggregateFunction(quantileTDigest(0.95), Float32),
+
+    score_histogram AggregateFunction(histogram(50), Float32)
+)
+ENGINE = AggregatingMergeTree
+PARTITION BY toYYYYMM(event_date)
+ORDER BY event_date;
+
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS data_marts.mv_accidents_anomalies_mart TO data_marts.accidents_anomalies_mart
+(
+    event_date Date,
+
+    anomalies_count AggregateFunction(count),
+
+    score_avg AggregateFunction(avg, Float32),
+    score_min AggregateFunction(min, Float32),
+    score_max AggregateFunction(max, Float32),
+    score_p95 AggregateFunction(quantileTDigest(0.95), Float32),
+
+    score_histogram AggregateFunction(histogram(50), Float32)
+)
+AS
+SELECT
+    toDate(start_time) AS event_date,
+
+    countState() AS anomalies_count,
+
+    avgState(anomaly_score) AS score_avg,
+    minState(anomaly_score) AS score_min,
+    maxState(anomaly_score) AS score_max,
+
+    quantileTDigestState(0.95)(anomaly_score) AS score_p95,
+
+    histogramState(50)(anomaly_score) AS score_histogram
+FROM storage.accidents_anomalies
+GROUP BY event_date;
+
+
+CREATE VIEW IF NOT EXISTS data_marts.accidents_anomalies_view
+(
+    event_date Date,
+
+    anomalies_count Int64,
+
+    avg_score Float32,
+    min_score Float32,
+    max_score Float32,
+    p95_score Float32,
+
+    lower Array(Float32),
+    upper Array(Float32),
+    height Array(Float32)
+)
+AS
+WITH
+    histogramMerge(50)(score_histogram) AS score_histogram
+SELECT
+    event_date,
+
+    countMerge(anomalies_count) AS anomalies_count,
+
+    avgMerge(score_avg) AS avg_score,
+    minMerge(score_min) AS min_score,
+    maxMerge(score_max) AS max_score,
+
+    quantileTDigestMerge(0.95)(score_p95) AS p95_score,
+
+    score_histogram.1 AS lower,
+    score_histogram.2 AS upper,
+    score_histogram.3 AS height
+FROM data_marts.accidents_anomalies_mart
+GROUP BY event_date;
