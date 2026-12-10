@@ -36,15 +36,10 @@ print("Генератор US Accidents запущен (Ctrl+C для остан�
 
 def generate_invalid_json(line):
     variants = [
-        # Удаляем закрывающую фигурную скобку
         lambda s: s[:-1],
-        # Удаляем первую запятую
         lambda s: s.replace(",", "", 1),
-        # Добавляем лишнюю запятую перед закрывающей скобкой
         lambda s: s[:-1] + ",}",
-        # Добавляем лишнюю закрывающую скобку
         lambda s: s + "}",
-        # Удаляем первую кавычку
         lambda s: s.replace('"', "", 1),
     ]
 
@@ -68,12 +63,31 @@ def read_csv_rows(filename, offset, limit):
             yield row
 
 
-def main(filename, limit, offset, invalid_percent, batch_size):
+def send_batch(batch):
+    for message in batch:
+        while True:
+            try:
+                producer.produce(
+                    topic=TOPIC,
+                    partition=message["partition"],
+                    value=message["value"],
+                    callback=delivery_report,
+                )
+                break
+            except BufferError:
+                producer.poll(1)
 
+        producer.poll(0)
+
+    producer.flush()
+
+
+def main(filename, limit, offset, invalid_percent, batch_size):
     sent = 0
     valid = 0
     invalid = 0
     rr_index = 0
+    batch = []
 
     print(f"\nFile: {filename}")
     print(f"Limit: {limit if limit is not None else 'Unlimited'}")
@@ -85,7 +99,6 @@ def main(filename, limit, offset, invalid_percent, batch_size):
 
     try:
         for i, row in enumerate(read_csv_rows(filename, offset, limit), start=1):
-
             line = json.dumps(row, ensure_ascii=False)
 
             is_invalid_json = random.random() < invalid_percent / 100
@@ -101,21 +114,12 @@ def main(filename, limit, offset, invalid_percent, batch_size):
             partition = partitions[rr_index % len(partitions)]
             rr_index += 1
 
-            while True:
-                try:
-                    producer.produce(
-                        topic=TOPIC,
-                        partition=partition,
-                        value=line.encode("utf-8"),
-                        callback=delivery_report,
-                    )
-
-                    break
-
-                except BufferError:
-                    producer.poll(1)
-
-            producer.poll(0)
+            batch.append(
+                {
+                    "value": line.encode("utf-8"),
+                    "partition": partition,
+                }
+            )
 
             sent += 1
 
@@ -125,14 +129,19 @@ def main(filename, limit, offset, invalid_percent, batch_size):
                 f"ID={row.get('ID', 'N/A')}"
             )
 
-            if sent % batch_size == 0:
-                producer.flush()
+            if len(batch) >= batch_size:
+                send_batch(batch)
+                batch.clear()
 
     except KeyboardInterrupt:
         print("\nОстановка генератора...")
     except FileNotFoundError:
         print(f"\n[ERROR] File not found: {filename}")
     finally:
+        if batch:
+            send_batch(batch)
+            batch.clear()
+
         remaining = producer.flush(timeout=60)
 
         print("\n========== RESULT ==========")
@@ -173,7 +182,7 @@ if __name__ == "__main__":
         "--batch-size",
         type=int,
         default=10000,
-        help="Number of messages between flush operations",
+        help="Number of messages per batch",
     )
 
     args = parser.parse_args()
