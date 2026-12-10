@@ -23,7 +23,7 @@
 | `start_lng` | `Float64` | Долгота координат начала происшествия. |
 | `end_lat` | `Nullable(Float64)` | Широта координат окончания происшествия. |
 | `end_lng` | `Nullable(Float64)` | Долгота координат окончания происшествия. |
-| `distance` | `Decimal(10, 2)` | Значение расстояния, связанного с происшествием. |
+| `distance` | `Decimal(10, 2)` | Длина участка дороги в милях, на который повлияло ДТП. |
 | `description` | `Nullable(String)` | Текстовое описание происшествия. |
 | `street` | `Nullable(String)` | Улица. |
 | `city` | `Nullable(String)` | Город. |
@@ -34,28 +34,28 @@
 | `timezone` | `LowCardinality(String)` | Часовой пояс. |
 | `airport_code` | `Nullable(String)` | Код аэропорта. |
 | `weather_timestamp` | `DateTime64(3, 'Europe/Moscow')` | Дата и время погодного наблюдения. |
-| `temperature` | `Float64` | Температура. |
-| `wind_chill` | `Nullable(Float64)` | Ощущаемая температура с учётом ветраа. |
+| `temperature` | `Float64` | Температура. Фаренгейты. |
+| `wind_chill` | `Nullable(Float64)` | Ощущаемая температура с учётом ветра. Фаренгейты. |
 | `humidity` | `Nullable(Float64)` | Влажность. Проверяется в диапазоне от 0 до 100. |
-| `pressure` | `Nullable(Float64)` | Давление |
-| `visibility` | `Float64` | Видимость. |
+| `pressure` | `Nullable(Float64)` | Давление. Дюймы ртутного столба. |
+| `visibility` | `Float64` | Видимость. Мили. |
 | `wind_direction` | `LowCardinality(String)` | Направление ветра. |
-| `wind_speed` | `Nullable(Float64)` | Скорость ветра. |
-| `precipitation` | `Nullable(Float64)` | Осадкиа. |
+| `wind_speed` | `Nullable(Float64)` | Скорость ветра. Мили/час. |
+| `precipitation` | `Nullable(Float64)` | Осадки. Дюймы. |
 | `weather_condition` | `LowCardinality(String)` | Погодные условия. |
-| `amenity` | `UInt8` | Признак наличия объекта интереса `amenity`. |
-| `bump` | `UInt8` | Признак наличия неровности (`bump`). |
-| `crossing` | `UInt8` | Признак пешеходного перехода (`crossing`). |
-| `give_way` | `UInt8` | Признак знака/условия уступить дорогу (`give_way`). |
-| `junction` | `UInt8` | Признак перекрёстка/соединения дорог (`junction`). |
-| `no_exit` | `UInt8` | Признак тупика/отсутствия выезда (`no_exit`). |
-| `railway` | `UInt8` | Признак железнодорожного объекта (`railway`). |
-| `roundabout` | `UInt8` | Признак кругового движения (`roundabout`). |
-| `station` | `UInt8` | Признак станции (`station`). |
-| `stop` | `UInt8` | Признак знака/объекта остановки (`stop`). |
-| `traffic_calming` | `UInt8` | Признак средства успокоения движения (`traffic_calming`). |
-| `traffic_signal` | `UInt8` | Признак светофора (`traffic_signal`). |
-| `turning_loop` | `UInt8` | Признак петли для разворота (`turning_loop`). |
+| `amenity` | `UInt8` | Признак наличия объекта интереса. |
+| `bump` | `UInt8` | Признак наличия неровности. |
+| `crossing` | `UInt8` | Признак пешеходного перехода. |
+| `give_way` | `UInt8` | Признак знака уступить дорогу. |
+| `junction` | `UInt8` | Признак перекрёстка/соединения дорог. |
+| `no_exit` | `UInt8` | Признак тупика/отсутствия выезда. |
+| `railway` | `UInt8` | Признак железнодорожного объекта. |
+| `roundabout` | `UInt8` | Признак кругового движения. |
+| `station` | `UInt8` | Признак станции. |
+| `stop` | `UInt8` | Признак знака остановки. |
+| `traffic_calming` | `UInt8` | Признак средства успокоения движения. |
+| `traffic_signal` | `UInt8` | Признак светофора. |
+| `turning_loop` | `UInt8` | Признак петли для разворота. |
 | `sunrise_sunset` | `LowCardinality(String)` | Признак времени суток относительно восхода/заката: `Day` или `Night`. |
 | `civil_twilight` | `LowCardinality(String)` | Признак гражданских сумерек: `Day` или `Night`. |
 | `nautical_twilight` | `LowCardinality(String)` | Признак навигационных сумерек: `Day` или `Night`. |
@@ -305,7 +305,7 @@ SELECT
 
 Для приведённого результата `raw_count = valid_count + errors_count`; разница равна нулю.
 
-### 4.6.1. Сравнение производительности запросов
+#### 4.6.1. Сравнение производительности запросов
 
 Данные приведены по `system.query_log`; в описании измерения указано использование `SETTINGS use_query_cache = 0`.
 
@@ -317,7 +317,7 @@ SELECT
 
 В приведённых измерениях запрос к `data_marts` имеет наименьшие `query_duration_ms`, `read_rows`, `read_bytes` и `memory_usage` среди трёх указанных вариантов.
 
-### 4.6.2. Подтверждение использования projection
+#### 4.6.2. Подтверждение использования projection
 
 Определение проекции `projection_weather_time`:
 
@@ -360,7 +360,7 @@ Aggregating
 
 В приведённой паре замеров с проекцией `query_duration_ms` уменьшился с 458 до 333 мс, а `read_rows` - с 1006795 до 534514. `read_bytes` и `memory_usage` в этом замере увеличились.
 
-### 4.6.3. Подтверждение работы skip index
+#### 4.6.3. Подтверждение работы skip index
 
 Проверяемый запрос считает количество записей с `severity = 'Very High'`. Фрагмент `EXPLAIN`:
 
