@@ -1,7 +1,7 @@
+import argparse
+import csv
 import json
 import random
-import time
-from datetime import datetime, timedelta
 
 from confluent_kafka import Producer
 
@@ -9,22 +9,9 @@ config = {
     "bootstrap.servers": "localhost:9094",
 }
 
+TOPIC = "data_stream"
+
 producer = Producer(config)
-topic = "data_stream"
-
-metadata = producer.list_topics(topic, timeout=10)
-topic_metadata = metadata.topics.get(topic)
-
-if topic_metadata is None or topic_metadata.error is not None:
-    raise RuntimeError(f"Topic {topic} not found")
-
-partitions = sorted(topic_metadata.partitions.keys())
-
-if not partitions:
-    raise RuntimeError(f"No partitions found for topic {topic}")
-
-print(f"Topic: {topic}, partitions: {partitions}")
-print("Генератор US Accidents запущен (Ctrl+C для остановки)...")
 
 
 def delivery_report(err, msg):
@@ -32,182 +19,181 @@ def delivery_report(err, msg):
         print(f"[ERROR] Delivery failed: {err}")
 
 
-def random_datetime():
-    start = datetime(2016, 1, 1)
-    end = datetime(2023, 12, 31)
+metadata = producer.list_topics(TOPIC, timeout=10)
+topic_metadata = metadata.topics.get(TOPIC)
 
-    delta = end - start
-    random_seconds = random.randint(0, int(delta.total_seconds()))
+if topic_metadata is None or topic_metadata.error is not None:
+    raise RuntimeError(f"Topic {TOPIC} not found")
 
-    return start + timedelta(seconds=random_seconds)
+partitions = sorted(topic_metadata.partitions.keys())
+
+if not partitions:
+    raise RuntimeError(f"No partitions found for topic {TOPIC}")
+
+print(f"Topic: {TOPIC}, partitions: {partitions}")
+print("Генератор US Accidents запущен (Ctrl+C для остановки)...")
 
 
-def generate_invalid_json(i):
+def generate_invalid_json(line):
     variants = [
-        '{"ID": "BROKEN_' + str(i) + '", "Severity": 2',  # Нет закрывающей скобки
-        '{"ID": "BROKEN_' + str(i) + '", "Start_Time": }',  # Нет значения
-        '{"ID": "BROKEN_' + str(i) + '", "Severity": "2",}',  # Лишняя запятая
-        '{"ID": "BROKEN_' + str(i) + '" "Severity": "2"}',  # Нет запятой
-        "{INVALID JSON MESSAGE}",  # Полностью некорректный JSON
+        # Удаляем закрывающую фигурную скобку
+        lambda s: s[:-1],
+        # Удаляем первую запятую
+        lambda s: s.replace(",", "", 1),
+        # Добавляем лишнюю запятую перед закрывающей скобкой
+        lambda s: s[:-1] + ",}",
+        # Добавляем лишнюю закрывающую скобку
+        lambda s: s + "}",
+        # Удаляем первую кавычку
+        lambda s: s.replace('"', "", 1),
     ]
 
-    return random.choice(variants)
+    return random.choice(variants)(line)
 
 
-def generate_accident(i):
-    is_error = i % 5 == 0
+def read_csv_rows(filename, offset, limit):
+    with open(filename, "r", encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
 
-    start_time = random_datetime()
-    duration = random.randint(5, 180)
+        if not reader.fieldnames:
+            raise RuntimeError("CSV file is empty or has no header")
 
-    end_time = start_time + timedelta(minutes=duration)
+        for row_index, row in enumerate(reader):
+            if row_index < offset:
+                continue
 
-    lat = round(random.uniform(25.0, 48.0), 6)
-    lng = round(random.uniform(-124.0, -67.0), 6)
+            if limit is not None and row_index >= offset + limit:
+                break
 
-    end_lat = lat + random.uniform(-0.05, 0.05)
-    end_lng = lng + random.uniform(-0.05, 0.05)
-
-    distance = -3.5 if is_error else round(random.uniform(0.1, 20.0), 2)
-
-    severity = random.randint(1, 4)
-
-    temperature = round(random.uniform(-10, 105), 1)
-    humidity = random.randint(10, 100)
-
-    wind_speed = round(random.uniform(0, 40), 1)
-    precipitation = round(random.uniform(0, 0.5), 2)
-
-    accident = {
-        "ID": f"TEST-{i}",
-        "Source": random.choice(["Source1", "Source2", "Source3"]),
-        "Severity": str(severity),
-        "Start_Time": start_time.strftime("%Y-%m-%d %H:%M:%S"),
-        "End_Time": end_time.strftime("%Y-%m-%d %H:%M:%S"),
-        "Start_Lat": str(lat),
-        "Start_Lng": str(lng),
-        "End_Lat": str(round(end_lat, 6)),
-        "End_Lng": str(round(end_lng, 6)),
-        "Distance(mi)": str(distance),
-        "Description": (
-            "TEST: Invalid negative accident distance"
-            if is_error
-            else "Test traffic accident on road"
-        ),
-        "Street": random.choice(
-            [
-                "Main Street",
-                "Broadway",
-                "Washington Street",
-                "Park Avenue",
-            ]
-        ),
-        "City": random.choice(
-            [
-                "New York",
-                "Los Angeles",
-                "Chicago",
-                "Houston",
-                "Phoenix",
-            ]
-        ),
-        "County": random.choice(
-            [
-                "New York County",
-                "Los Angeles County",
-                "Cook County",
-            ]
-        ),
-        "State": random.choice(["NY", "CA", "IL", "TX", "AZ"]),
-        "Zipcode": str(random.randint(10000, 99999)),
-        "Country": "US",
-        "Timezone": "US/Eastern",
-        "Airport_Code": random.choice(["JFK", "LAX", "ORD", "IAH"]),
-        "Weather_Timestamp": start_time.strftime("%Y-%m-%d %H:%M:%S"),
-        "Temperature(F)": str(temperature),
-        "Wind_Chill(F)": str(round(temperature - random.uniform(0, 10), 1)),
-        "Humidity(%)": str(humidity),
-        "Pressure(in)": str(round(random.uniform(28.0, 31.0), 2)),
-        "Visibility(mi)": str(round(random.uniform(1, 10), 1)),
-        "Wind_Direction": random.choice(["N", "NE", "E", "SE", "S", "SW", "W", "NW"]),
-        "Wind_Speed(mph)": str(wind_speed),
-        "Precipitation(in)": str(precipitation),
-        "Weather_Condition": random.choice(
-            [
-                "Clear",
-                "Cloudy",
-                "Mostly Cloudy",
-                "Rain",
-                "Light Rain",
-                "Fog",
-                "Snow",
-            ]
-        ),
-        "Amenity": random.choice(["True", "False"]),
-        "Bump": random.choice(["True", "False"]),
-        "Crossing": random.choice(["True", "False"]),
-        "Give_Way": random.choice(["True", "False"]),
-        "Junction": random.choice(["True", "False"]),
-        "No_Exit": random.choice(["True", "False"]),
-        "Railway": random.choice(["True", "False"]),
-        "Roundabout": random.choice(["True", "False"]),
-        "Station": random.choice(["True", "False"]),
-        "Stop": random.choice(["True", "False"]),
-        "Traffic_Calming": random.choice(["True", "False"]),
-        "Traffic_Signal": random.choice(["True", "False"]),
-        "Turning_Loop": random.choice(["True", "False"]),
-        "Sunrise_Sunset": random.choice(["Day", "Night"]),
-        "Civil_Twilight": random.choice(["Day", "Night"]),
-        "Nautical_Twilight": random.choice(["Day", "Night"]),
-        "Astronomical_Twilight": random.choice(["Day", "Night"]),
-    }
-
-    return accident, is_error
+            yield row
 
 
-i = 1
-rr_index = 0
+def main(filename, limit, offset, invalid_percent, batch_size):
 
-try:
-    while True:
-        is_invalid_json = i % 10 == 0
-        is_error = i % 5 == 0 and not is_invalid_json
+    sent = 0
+    valid = 0
+    invalid = 0
+    rr_index = 0
 
-        if is_invalid_json:
-            line = generate_invalid_json(i)
-            tag = "INVALID_JSON"
-        else:
-            msg_data, is_error = generate_accident(i)
-            line = json.dumps(msg_data, ensure_ascii=False)
-            tag = "INVALID_DATA" if is_error else "VALID"
+    print(f"\nFile: {filename}")
+    print(f"Limit: {limit if limit is not None else 'Unlimited'}")
+    print(f"Offset: {offset}")
+    print(f"Invalid JSON: {invalid_percent}%")
+    print(f"Batch size: {batch_size}")
+    print(f"Partitions: {partitions}")
+    print("Sending messages...\n")
 
-        partition = partitions[rr_index % len(partitions)]
-        rr_index += 1
+    try:
+        for i, row in enumerate(read_csv_rows(filename, offset, limit), start=1):
 
-        producer.produce(
-            topic=topic,
-            partition=partition,
-            value=line.encode("utf-8"),
-            callback=delivery_report,
-        )
+            line = json.dumps(row, ensure_ascii=False)
 
-        producer.poll(0)
+            is_invalid_json = random.random() < invalid_percent / 100
 
-        print(
-            f"[#{i}] [{tag}] "
-            f"Partition={partition}, "
-            f"ID={msg_data['ID']}, "
-            f"Severity={msg_data['Severity']}, "
-            f"State={msg_data['State']}, "
-            f"Distance={msg_data['Distance(mi)']}"
-        )
+            if is_invalid_json:
+                line = generate_invalid_json(line)
+                tag = "INVALID_JSON"
+                invalid += 1
+            else:
+                tag = "VALID"
+                valid += 1
 
-        i += 1
-        time.sleep(0.5)
+            partition = partitions[rr_index % len(partitions)]
+            rr_index += 1
 
-except KeyboardInterrupt:
-    print("\nОстановка генератора...")
+            while True:
+                try:
+                    producer.produce(
+                        topic=TOPIC,
+                        partition=partition,
+                        value=line.encode("utf-8"),
+                        callback=delivery_report,
+                    )
 
-finally:
-    producer.flush()
-    print("Все сообщения обработаны.")
+                    break
+
+                except BufferError:
+                    producer.poll(1)
+
+            producer.poll(0)
+
+            sent += 1
+
+            print(
+                f"[#{sent}] [{tag}] "
+                f"Partition={partition}, "
+                f"ID={row.get('ID', 'N/A')}"
+            )
+
+            if sent % batch_size == 0:
+                producer.flush()
+
+    except KeyboardInterrupt:
+        print("\nОстановка генератора...")
+    except FileNotFoundError:
+        print(f"\n[ERROR] File not found: {filename}")
+    finally:
+        remaining = producer.flush(timeout=60)
+
+        print("\n========== RESULT ==========")
+        print(f"Messages sent: {sent}")
+        print(f"Valid JSON: {valid}")
+        print(f"Invalid JSON: {invalid}")
+        print(f"Messages not delivered: {remaining}")
+        print(f"Partitions used: {partitions}")
+        print("============================")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="US Accidents CSV to Kafka generator")
+
+    parser.add_argument(
+        "--file", type=str, default="US_Accidents_March23.csv", help="CSV file name"
+    )
+
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=10000,
+        help="Maximum number of messages. 0 = unlimited",
+    )
+
+    parser.add_argument(
+        "--offset", type=int, default=0, help="Number of CSV rows to skip"
+    )
+
+    parser.add_argument(
+        "--invalid-percent",
+        type=float,
+        default=10,
+        help="Percentage of messages with invalid JSON (0-100)",
+    )
+
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=10000,
+        help="Number of messages between flush operations",
+    )
+
+    args = parser.parse_args()
+
+    if args.limit < 0:
+        parser.error("--limit cannot be negative")
+
+    if args.offset < 0:
+        parser.error("--offset cannot be negative")
+
+    if not 0 <= args.invalid_percent <= 100:
+        parser.error("--invalid-percent must be between 0 and 100")
+
+    if args.batch_size <= 0:
+        parser.error("--batch-size must be greater than zero")
+
+    main(
+        filename=args.file,
+        limit=None if args.limit == 0 else args.limit,
+        offset=args.offset,
+        invalid_percent=args.invalid_percent,
+        batch_size=args.batch_size,
+    )
