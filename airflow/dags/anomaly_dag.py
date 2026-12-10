@@ -118,9 +118,9 @@ with DAG(
             "batch_size": BATCH_SIZE,
             "where": (
                 "raw_record_inserted_at > "
-                "toDateTime(:start, 'Europe/Moscow') "
+                "toDateTime64(:start, 3, 'Europe/Moscow') "
                 "AND raw_record_inserted_at <= "
-                "toDateTime(:end, 'Europe/Moscow')"
+                "toDateTime64(:end, 3, 'Europe/Moscow')"
             ),
             "where_params": {
                 "start": window["inserted_start"],
