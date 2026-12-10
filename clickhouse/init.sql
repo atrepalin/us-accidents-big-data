@@ -1090,7 +1090,11 @@ CREATE TABLE IF NOT EXISTS storage.accidents_clean
             state,
             severity,
             count()
-        GROUP BY (weather_condition, toStartOfHour(start_time), state, severity)
+        GROUP BY
+            weather_condition,
+            toStartOfHour(start_time),
+            state,
+            severity
     )
 )
 ENGINE = MergeTree
