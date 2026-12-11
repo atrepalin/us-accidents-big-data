@@ -39,7 +39,7 @@ with DAG(
         kafka_config_id=KAFKA_CONN_ID,
         topics=[TOPIC],
         apply_function="listener_dag.any_message_exists",
-        commit_offset=True,
+        commit_offset=False,
     )
 
     drain_queue = ConsumeFromTopicWithTimeoutOperator(
